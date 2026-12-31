@@ -1,21 +1,23 @@
 # best-practices
 
-工程设计思想、最佳实践与可复用 Agent Skills 沉淀（由 Astro + Astro Content Collections 驱动）。
+按工程问题整理最佳实践。每个主题以实践方案为主，收录相关的设计思想和可复用的智能体技能。
 
-## 目录
+## 实践主题
 
-### 设计思想（`content/principles/`）
+### [版本化配置迁移器](./docs/versioned-config-migrator.md)
 
-- [迁移失败时保留原文件（Fail-Closed）](./content/principles/preserve-original-on-migration-failure.md) — 遇到未知版本、损坏数据或外部并发修改时，宁可显式报错中止，绝不静默覆盖用户原文件。
+用独立的 `schemaVersion` 迁移链、原子写入和历史样本回放，验证旧版配置能否安全升级。
 
-### 最佳实践（`docs/`）
+- 设计思想 · [迁移失败时保留原文件（Fail-Closed）](./content/principles/preserve-original-on-migration-failure.md)
+- 配套技能 · [配置迁移审查](./skills/config-migration-review/SKILL.md)
 
-- [版本化配置迁移器（Versioned Config Migrator）最佳实践](./docs/versioned-config-migrator.md) — 通过独立的 `schemaVersion` 迁移链、原子落盘与 Git Tag 历史样本回放，解耦跨版本配置升级与 E2E 验收矩阵。
-- [结构化错误码与前端渐进式错误披露最佳实践](./docs/structured-errors-progressive-disclosure.md) — 通过传输层分类、双轨错误载荷与前端渐进式披露，兼顾用户可读性、多语言体验与排障可观测性。
+### [结构化错误码与前端渐进式错误披露](./docs/structured-errors-progressive-disclosure.md)
 
-### Agent Skills（`skills/`）
+用稳定的错误码向用户说明出错原因和下一步操作，按需展开诊断信息。
 
-- [配置迁移审查（`config-migration-review`）](./skills/config-migration-review/SKILL.md) — 审查涉及本地 JSON 配置演进、迁移链与回归样本的变更。
+## 内容维护
+
+Astro Content Collections 从 `docs/*.md` 读取实践主题。设计思想放在 `content/principles/`，技能原文放在 `skills/<name>/SKILL.md`。在主题的 `relatedPrinciples`、`relatedSkills` 或资源的 `relatedPractices` 中填写对方的 ID 即可建立关联。
 
 ## 本地运行
 

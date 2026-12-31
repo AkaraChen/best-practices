@@ -1,0 +1,20 @@
+---
+import type { PracticeEntry } from "../lib/content";
+import { describe } from "../lib/site";
+import Icon from "./Icon.astro";
+
+interface Props { parents: PracticeEntry[] }
+const { parents } = Astro.props;
+---
+
+{parents.length > 0 && (
+  <div class="flex flex-wrap items-baseline gap-x-3 text-sm text-muted">
+    所属主题
+    {parents.map((practice) => (
+      <a class="inline-flex min-h-11 items-center gap-1.5 font-medium text-accent hover:underline" href={describe(practice).href}>
+        <Icon name="book-open-text" class="size-4" />
+        {practice.data.title}
+      </a>
+    ))}
+  </div>
+)}

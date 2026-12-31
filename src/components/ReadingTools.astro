@@ -38,8 +38,10 @@ import Icon from "./Icon.astro";
     });
   }
 
-  const file = document.querySelector<HTMLButtonElement>("[data-copy-file]");
-  if (file) {
+  for (const command of document.querySelectorAll<HTMLButtonElement>("[data-copy-command]")) {
+    enableCopy(command, () => command.dataset.copyCommand!);
+  }
+  for (const file of document.querySelectorAll<HTMLButtonElement>("[data-copy-file]")) {
     enableCopy(file, async () => {
       const result = await fetch(file.dataset.copyFile!);
       if (!result.ok) throw new Error();

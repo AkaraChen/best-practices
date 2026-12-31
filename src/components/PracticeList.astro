@@ -1,0 +1,30 @@
+---
+import { getPracticeBundles } from "../lib/content";
+import { describe } from "../lib/site";
+import TopicLinks from "./TopicLinks.astro";
+import Icon from "./Icon.astro";
+const bundles = await getPracticeBundles();
+---
+<ol class="divide-y border-t" aria-label="最佳实践主题">
+  {bundles.map((bundle, index) => {
+    const { href, title, summary } = describe(bundle.practice);
+    return (
+      <li class="relative grid grid-cols-[auto_1fr] items-start gap-x-4 pt-6 pb-4 sm:gap-x-7 sm:pt-8 sm:pb-6">
+        <span aria-hidden="true" class="mt-1 font-mono text-lg font-medium text-accent tabular-nums sm:text-xl">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <h2 class="pe-8 text-xl leading-normal font-bold tracking-tight sm:text-2xl">
+          <a class="group after:absolute after:inset-0 hover:text-accent focus-visible:text-accent" href={href}>
+            {title}
+            <Icon name="arrow-right" class="absolute end-0 top-7 size-5 text-muted group-hover:text-accent motion-safe:transition-transform motion-safe:group-hover:translate-x-1 sm:top-10 sm:size-6" />
+          </a>
+        </h2>
+        <p class="col-span-full mt-2 max-w-reading text-pretty leading-7 text-muted sm:col-span-1 sm:col-start-2 sm:me-12">{summary}</p>
+        <div class="relative col-span-full mt-2 w-fit sm:col-span-1 sm:col-start-2">
+          <TopicLinks bundle={bundle} base={href} />
+        </div>
+      </li>
+    );
+  })}
+</ol>
+{bundles.length === 0 && <p class="py-8 text-muted">暂时没有已发布的最佳实践。</p>}

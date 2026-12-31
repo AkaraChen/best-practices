@@ -2,19 +2,16 @@
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
 import Search from "../components/Search.astro";
-import { repository, sections, sectionIds } from "../lib/site";
+import { repository, resources, resourceIds } from "../lib/site";
 
 interface Props {
   title: string;
   description?: string;
 }
 
-const { title, description = "软件工程中的设计思想、最佳实践与可复用的智能体技能。" } = Astro.props;
-const links = [
-  { href: "/", label: "首页" },
-  ...sectionIds.map((id) => ({ href: `/${id}/`, label: sections[id].label })),
-];
+const { title, description = "按主题查阅工程最佳实践，了解每个方案背后的设计取舍，获取配套智能体技能。" } = Astro.props;
 const current = Astro.url.pathname;
+const resource = resourceIds.find((id) => current.startsWith(`/${id}/`));
 ---
 <!doctype html>
 <html lang="zh-CN" class="antialiased">
@@ -38,13 +35,27 @@ const current = Astro.url.pathname;
           <img width="30" height="30" src="/favicon.svg" alt="" />
           Best Practices
         </a>
-        <nav aria-label="主导航" class="order-last flex w-full justify-between gap-2 text-sm sm:justify-start sm:gap-8 md:order-none md:w-auto lg:me-auto">
-          {links.map(({ href, label }) => (
-            <a href={href} aria-current={current === href ? "page" : href !== "/" && current.startsWith(href) ? "location" : undefined}
-              class="flex min-h-11 min-w-11 items-center border-b-2 border-transparent font-medium text-muted hover:text-accent aria-[current]:border-accent aria-[current]:text-accent md:min-h-18 md:justify-center">
-              {label}
-            </a>
-          ))}
+        <nav aria-label="主导航" class="order-last flex w-full gap-8 text-sm font-medium sm:order-none sm:w-auto lg:me-auto">
+          <a href="/" aria-current={current === "/" ? "page" : !resource ? "location" : undefined}
+            class="flex min-h-11 items-center border-b-2 border-transparent text-muted hover:text-accent aria-[current]:border-accent aria-[current]:text-accent sm:min-h-18">
+            全部主题
+          </a>
+          <details id="resource-index" class="group relative">
+            <summary class:list={[
+              "flex min-h-11 list-none items-center gap-1 border-b-2 hover:text-accent sm:min-h-18",
+              resource ? "border-accent text-accent" : "border-transparent text-muted",
+            ]}>
+              资源索引 <Icon name="caret-down" class="size-4 group-open:rotate-180" />
+            </summary>
+            <div class="absolute start-0 z-10 mt-2 w-44 rounded-xl border bg-paper p-2 shadow-lg">
+              {resourceIds.map((id) => (
+                <a class="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-tint aria-[current]:text-accent"
+                  href={`/${id}/`} aria-current={resource === id ? "location" : undefined}>
+                  <Icon name={resources[id].icon} /> {resources[id].label}
+                </a>
+              ))}
+            </div>
+          </details>
         </nav>
         <div class="-me-3 flex items-center">
           <Search />
@@ -72,6 +83,19 @@ const current = Astro.url.pathname;
       </div>
     </footer>
     <script>
+      const menu = document.querySelector<HTMLDetailsElement>("#resource-index")!;
+      function dismissMenu(event: Event) {
+        if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+      }
+      document.addEventListener("click", dismissMenu);
+      document.addEventListener("focusin", dismissMenu);
+      menu.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          menu.open = false;
+          menu.querySelector("summary")!.focus();
+        }
+      });
+
       const toggle = document.querySelector<HTMLButtonElement>("#theme")!;
       const root = document.documentElement;
       function syncToggle() {
@@ -88,6 +112,7 @@ const current = Astro.url.pathname;
 </html>
 
 <style>
+  summary::-webkit-details-marker { display: none; }
   :global(html[data-theme="dark"] .moon),
   :global(html:not([data-theme="dark"]) .sun) { display: none; }
 </style>

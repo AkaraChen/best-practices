@@ -1,5 +1,11 @@
 ---
-import SectionLayout from "../../layouts/SectionLayout.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PracticeList from "../../components/PracticeList.astro";
 ---
 
-<SectionLayout section="practices" />
+<BaseLayout title="全部实践主题">
+  <div class="frame py-10 sm:py-16">
+    <h1 class="mb-8 text-3xl font-bold sm:text-4xl">全部实践主题</h1>
+    <PracticeList />
+  </div>
+</BaseLayout>

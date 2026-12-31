@@ -17,7 +17,8 @@ const links = Astro.props.headings.filter(({ depth }) => depth === 2 || depth ==
         {links.map(({ depth, slug, text }) => (
           <a class:list={[
             "flex min-h-11 items-center border-s-2 border-rule py-2 hover:text-accent focus-visible:-outline-offset-2 aria-[current]:border-accent aria-[current]:text-accent",
-            depth === 3 ? "ps-7 text-caption" : "ps-4 font-medium",
+            slug.startsWith("topic-") ? "ps-4 font-semibold text-ink" :
+              depth === 3 ? "ps-7 text-caption" : "ps-4 font-medium",
           ]} href={`#${slug}`}>{text}</a>
         ))}
       </nav>

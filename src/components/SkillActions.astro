@@ -1,0 +1,32 @@
+---
+import { describe, repoName } from "../lib/site";
+import type { SkillEntry } from "../lib/content";
+import Icon from "./Icon.astro";
+
+interface Props { skill: SkillEntry }
+const { skill } = Astro.props;
+const { title, href } = describe(skill);
+const command = /^[a-z0-9][a-z0-9-]*$/.test(skill.data.name)
+  ? `npx skills add ${repoName} --skill ${skill.data.name}`
+  : undefined;
+---
+
+<div class="mt-4 rounded-xl border bg-surface px-4 py-3" role="group" aria-label={`安装${title}`}>
+  {command && (
+    <div class="flex flex-wrap items-center justify-between gap-x-3 border-b pb-2">
+      <code class="min-w-0 flex-1 basis-80 py-2 text-caption leading-6 text-body">{command}</code>
+      <button type="button" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent hover:underline needs-js" data-copy-command={command}>
+        <Icon name="copy" class="size-4.5" /> <span>复制安装命令</span>
+      </button>
+    </div>
+  )}
+  <div class="flex flex-wrap items-center gap-x-6 text-sm font-medium text-body">
+    <a class="inline-flex min-h-11 items-center gap-1.5 hover:text-accent" download="SKILL.md" href={href + "SKILL.md"}>
+      <Icon name="download-simple" class="size-4.5" /> 下载 SKILL.md
+    </a>
+    <button type="button" class="inline-flex min-h-11 items-center gap-1.5 hover:text-accent needs-js" data-copy-file={href + "SKILL.md"}>
+      <Icon name="copy" class="size-4.5" /> <span>复制原文</span>
+    </button>
+  </div>
+  <p class="text-caption leading-6 text-muted">手动安装时，将文件放在 <code>skills/{skill.id}/SKILL.md</code>。</p>
+</div>

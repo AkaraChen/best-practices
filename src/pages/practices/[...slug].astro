@@ -1,14 +1,14 @@
 ---
 import ArticleLayout from "../../layouts/ArticleLayout.astro";
-import { getPublishedPractices } from "../../lib/content";
+import { getPracticeBundles } from "../../lib/content";
 
 export async function getStaticPaths() {
-  const entries = await getPublishedPractices();
-  return entries.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
+  const bundles = await getPracticeBundles();
+  return bundles.map((bundle) => ({
+    params: { slug: bundle.practice.id },
+    props: { bundle },
   }));
 }
 ---
 
-<ArticleLayout entry={Astro.props.entry} />
+<ArticleLayout bundle={Astro.props.bundle} />

@@ -1,6 +1,6 @@
 ---
-title: 版本化配置迁移器（Versioned Config Migrator）最佳实践
-summary: 用独立的 schemaVersion 迁移链、原子落盘与 Git Tag 历史样本回放，解耦跨版本配置升级与昂贵的多容器 E2E 验收矩阵。
+title: 版本化配置迁移器
+summary: 用独立的 schemaVersion 串起迁移步骤，校验通过后再原子写入。回放 Git 标签中的历史样本，验证旧版配置能否安全升级。
 category: 架构实践
 tags:
   - 配置迁移
