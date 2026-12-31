@@ -15,6 +15,9 @@
 
 用稳定的错误码向用户说明出错原因和下一步操作，按需展开诊断信息。
 
+- 设计思想 · [面向用户的渐进式错误披露](./content/principles/progressive-error-disclosure.md)
+- 配套技能 · [错误处理与披露审查](./skills/error-handling-review/SKILL.md)
+
 ## 内容维护
 
 Astro Content Collections 从 `docs/*.md` 读取实践主题。设计思想放在 `content/principles/`，技能原文放在 `skills/<name>/SKILL.md`。在主题的 `relatedPrinciples`、`relatedSkills` 或资源的 `relatedPractices` 中填写对方的 ID 即可建立关联。
