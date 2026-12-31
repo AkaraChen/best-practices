@@ -1,0 +1,105 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  getAllSkills,
+  getPublishedPractices,
+  getPublishedPrinciples,
+} from "../../lib/content";
+
+export async function getStaticPaths() {
+  const skills = await getAllSkills();
+  return skills.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const [principles, practices] = await Promise.all([
+  getPublishedPrinciples(),
+  getPublishedPractices(),
+]);
+
+const relatedPrinciples = principles.filter((item) =>
+  entry.data.relatedPrinciples.includes(item.id),
+);
+const relatedPractices = practices.filter((item) =>
+  entry.data.relatedPractices.includes(item.id),
+);
+const repoPath = `skills/${entry.id}/SKILL.md`;
+const rawUrl = `/skills/${entry.id}/SKILL.md`;
+---
+
+<BaseLayout title={entry.data.title ?? entry.data.name} description={entry.data.description}>
+  <article>
+    <header>
+      <p><a href="/skills/">返回 Skills</a></p>
+      <h1>{entry.data.title ?? entry.data.name}</h1>
+      <p>{entry.data.description}</p>
+      <dl>
+        <dt>Skill 名称</dt>
+        <dd><code>{entry.data.name}</code></dd>
+        <dt>仓库路径</dt>
+        <dd><code>{repoPath}</code></dd>
+        <dt>原始文件</dt>
+        <dd><a href={rawUrl}>{rawUrl}</a></dd>
+      </dl>
+    </header>
+
+    {
+      headings.length > 0 && (
+        <aside aria-label="目录">
+          <h2>目录</h2>
+          <ul>
+            {headings
+              .filter((h) => h.depth >= 2 && h.depth <= 3)
+              .map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+          </ul>
+        </aside>
+      )
+    }
+
+    <div>
+      <Content />
+    </div>
+
+    {
+      (relatedPrinciples.length > 0 || relatedPractices.length > 0) && (
+        <section aria-label="关联内容">
+          <h2>关联内容</h2>
+          {relatedPrinciples.length > 0 && (
+            <div>
+              <h3>关联设计思想</h3>
+              <ul>
+                {relatedPrinciples.map((item) => (
+                  <li>
+                    <a href={`/principles/${item.id}/`}>{item.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {relatedPractices.length > 0 && (
+            <div>
+              <h3>关联最佳实践</h3>
+              <ul>
+                {relatedPractices.map((item) => (
+                  <li>
+                    <a href={`/practices/${item.id}/`}>{item.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>

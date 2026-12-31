@@ -1,0 +1,66 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  getAllSkills,
+  getPublishedPractices,
+  getPublishedPrinciples,
+} from "../lib/content";
+
+const [principles, practices, skills] = await Promise.all([
+  getPublishedPrinciples(),
+  getPublishedPractices(),
+  getAllSkills(),
+]);
+---
+
+<BaseLayout title="首页">
+  <section>
+    <h1>设计思想、最佳实践与 Agent Skills</h1>
+    <p>
+      记录可复用的工程原则、经过实战验证的架构实践，以及可以直接交给 AI Agent 使用的 Skill。
+    </p>
+  </section>
+
+  <section>
+    <h2><a href="/principles/">设计思想（{principles.length}）</a></h2>
+    <ul>
+      {
+        principles.map((entry) => (
+          <li>
+            <a href={`/principles/${entry.id}/`}>{entry.data.title}</a>
+            <p>{entry.data.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section>
+    <h2><a href="/practices/">最佳实践（{practices.length}）</a></h2>
+    <ul>
+      {
+        practices.map((entry) => (
+          <li>
+            <a href={`/practices/${entry.id}/`}>{entry.data.title}</a>
+            <p>{entry.data.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section>
+    <h2><a href="/skills/">Agent Skills（{skills.length}）</a></h2>
+    <ul>
+      {
+        skills.map((entry) => (
+          <li>
+            <a href={`/skills/${entry.id}/`}>{entry.data.title ?? entry.data.name}</a>
+            <code>{entry.data.name}</code>
+            <p>{entry.data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

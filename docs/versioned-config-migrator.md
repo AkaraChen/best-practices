@@ -1,4 +1,18 @@
-# 版本化配置迁移器（Versioned Config Migrator）最佳实践
+---
+title: 版本化配置迁移器（Versioned Config Migrator）最佳实践
+summary: 用独立的 schemaVersion 迁移链、原子落盘与 Git Tag 历史样本回放，解耦跨版本配置升级与昂贵的多容器 E2E 验收矩阵。
+category: 架构实践
+tags:
+  - 配置迁移
+  - schemaVersion
+  - Fail-Closed
+  - 测试策略
+relatedPrinciples:
+  - preserve-original-on-migration-failure
+relatedSkills:
+  - config-migration-review
+updatedAt: 2026-12-31
+---
 
 面向持续演进的插件、CLI、桌面端或 Monorepo 应用：如何用极小的通用基础设施管理本地 JSON 配置文件的跨版本升级，并把“历史版本升级兼容验证”从昂贵的多容器 E2E 矩阵收窄为毫秒级的自动化回放测试。
 

@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate, getPublishedPractices } from "../../lib/content";
+
+const practices = await getPublishedPractices();
+---
+
+<BaseLayout title="最佳实践" description="可直接落地的架构模式、工程取舍与检查清单">
+  <h1>最佳实践</h1>
+  <p>围绕真实工程痛点沉淀的通用架构模式、取舍分析与落地清单。</p>
+
+  <ul>
+    {
+      practices.map((entry) => (
+        <li>
+          <article>
+            <h2>
+              <a href={`/practices/${entry.id}/`}>{entry.data.title}</a>
+            </h2>
+            <p>{entry.data.summary}</p>
+            {entry.data.category && <span>{entry.data.category}</span>}
+            {entry.data.updatedAt && <time>{formatDate(entry.data.updatedAt)}</time>}
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

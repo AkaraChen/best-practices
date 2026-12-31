@@ -1,0 +1,38 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "设计思想、工程最佳实践与可复用 Agent Skills" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title} | Best Practices</title>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="主导航">
+        <a href="/">Best Practices</a>
+        <ul>
+          <li><a href="/principles/">设计思想</a></li>
+          <li><a href="/practices/">最佳实践</a></li>
+          <li><a href="/skills/">Skills</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer>
+      <p>内容由 Astro Content Collections 驱动，单一真相源存放在 Git 仓库中。</p>
+    </footer>
+  </body>
+</html>
