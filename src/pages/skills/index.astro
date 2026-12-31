@@ -1,30 +1,5 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getAllSkills } from "../../lib/content";
-
-const skills = await getAllSkills();
+import SectionLayout from "../../layouts/SectionLayout.astro";
 ---
 
-<BaseLayout title="Agent Skills" description="可直接安装和复用的 Agent Skills">
-  <h1>Agent Skills</h1>
-  <p>每个 Skill 的单一真相源存放在仓库 <code>skills/&lt;name&gt;/SKILL.md</code>，可直接阅读或提供给 AI Agent 加载。</p>
-
-  <ul>
-    {
-      skills.map((entry) => (
-        <li>
-          <article>
-            <h2>
-              <a href={`/skills/${entry.id}/`}>{entry.data.title ?? entry.data.name}</a>
-            </h2>
-            <p>
-              标识：<code>{entry.data.name}</code> ·
-              <a href={`/skills/${entry.id}/SKILL.md`}>原始 SKILL.md</a>
-            </p>
-            <p>{entry.data.description}</p>
-          </article>
-        </li>
-      ))
-    }
-  </ul>
-</BaseLayout>
+<SectionLayout section="skills" />

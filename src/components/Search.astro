@@ -1,0 +1,86 @@
+---
+import Icon from "./Icon.astro";
+import { describe, getSections } from "../lib/site";
+const groups = await getSections();
+---
+
+<button type="button" class="icon-button needs-js lg:me-3 lg:w-auto" aria-label="搜索文档" aria-haspopup="dialog" aria-keyshortcuts="/" id="open-search">
+  <span class="flex items-center gap-2 lg:h-9 lg:rounded-lg lg:border lg:bg-surface lg:px-3 lg:text-sm lg:text-muted">
+    <Icon name="magnifying-glass" />
+    <span class="hidden lg:block">搜索文档</span>
+    <kbd class="ms-10 hidden rounded border bg-paper px-1.5 text-xs leading-5 lg:block">/</kbd>
+  </span>
+</button>
+<dialog id="search" aria-label="搜索文档" class="mx-auto mt-[12dvh] w-11/12 max-w-xl rounded-xl border bg-paper text-ink shadow-xl backdrop:bg-ink/25">
+  <form method="dialog" class="flex items-center gap-3 border-b ps-5 pe-2 py-2">
+    <Icon name="magnifying-glass" class="size-6 text-muted" />
+    <input type="search" autofocus placeholder="搜索标题、摘要或标签" aria-label="搜索标题、摘要或标签" class="min-w-0 grow bg-transparent py-2 text-base outline-none placeholder:text-muted" />
+    <button class="icon-button" aria-label="关闭搜索"><Icon name="x" /></button>
+  </form>
+  <ul class="max-h-[55dvh] overflow-y-auto p-2">
+    {groups.map(({ label, entries, icon }) =>
+      entries.map((entry) => {
+        const { href, title, summary } = describe(entry);
+        const terms = [label, title, entry.id, ...entry.data.tags, summary].join(" ");
+        return (
+          <li data-terms={terms.toLowerCase()}>
+            <a href={href} class="flex items-center gap-3 rounded-lg px-3 py-4 hover:bg-tint focus-visible:bg-tint focus-visible:outline-offset-0">
+              <Icon name={icon} class="size-5 text-accent" />
+              <span class="flex-1 text-start font-medium">{title}</span>
+              <span class="text-caption text-muted">{label}</span>
+            </a>
+          </li>
+        );
+      })
+    )}
+  </ul>
+  <p role="status" class="hidden px-5 pb-6 text-center text-muted">没有匹配的文档，试试更短的关键词。</p>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#search")!;
+  const input = dialog.querySelector("input")!;
+  const empty = dialog.querySelector("p")!;
+  const items = Array.from(dialog.querySelectorAll("li"));
+
+  const matches = () => items.filter((item) => !item.hidden).map((item) => item.querySelector("a")!);
+  function filter() {
+    const words = input.value.toLowerCase().trim().split(/\s+/);
+    for (const item of items) {
+      item.hidden = !words.every((word) => item.dataset.terms?.includes(word));
+    }
+    empty.classList.toggle("hidden", matches().length > 0);
+  }
+  function openSearch() {
+    input.value = "";
+    filter();
+    dialog.showModal();
+    input.focus();
+  }
+  input.addEventListener("input", filter);
+  document.getElementById("open-search")!.addEventListener("click", openSearch);
+  document.addEventListener("keydown", (event) => {
+    if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (!dialog.open) {
+      if (event.key === "/" && !(event.target as Element).closest("input,textarea,[contenteditable]")) {
+        event.preventDefault();
+        openSearch();
+      }
+      return;
+    }
+    const links = matches();
+    if (event.key === "Enter" && event.target === input) {
+      event.preventDefault();
+      links[0]?.click();
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const targets = [input, ...links];
+      const index = targets.findIndex((target) => target === document.activeElement);
+      targets.at((index + (event.key === "ArrowDown" ? 1 : -1)) % targets.length)?.focus();
+    }
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>

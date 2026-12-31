@@ -1,0 +1,73 @@
+---
+/* The page edges and the floating diagram share the same isometric axes. */
+const edges = [3, 6, 9, 12, 15, 18];
+---
+<svg aria-hidden="true" viewBox="0 0 480 288" class="w-full max-w-36 justify-self-end text-drawing sm:col-span-5 sm:row-span-2 sm:max-w-none" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M18 0H0V18" opacity=".22" />
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".48" stop-color="white" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id="paper"><rect width="480" height="288" stroke="none" fill="url(#fade)" /></mask>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4 4 0M-1 1 1-1M3 5 5 3" stroke-width=".7" />
+    </pattern>
+    <path id="cross" d="M-5 0H5 M0-5V5" />
+    <path id="page" d="M68 92C110 120 146 116 182 173C213 161 254 201 289 219L411 149C376 131 335 91 304 103C268 46 232 50 190 22Z" />
+    <g id="layer" stroke-width="1.5">
+      <path d="M-47 0 0-26 47 0 0 26Z" fill="var(--color-paper)" />
+      <path d="M-47 0V6L0 32 47 6V0L0 26Z" fill="var(--color-tint)" />
+      <path d="M0 26V32L47 6V0Z" fill="currentColor" />
+    </g>
+  </defs>
+
+  <rect width="480" height="288" stroke="none" fill="url(#grid)" mask="url(#paper)" />
+  <g opacity=".55">
+    <path d="M24 148 246 20M140 14 436 185M23 95 324 268M210 297 464 151" stroke-dasharray="3 5" />
+    <path d="M37 134V91M37 110 188 23M291 245 444 157M425 178v-39M299 233v24" />
+    <use href="#cross" x="37" y="110" /><use href="#cross" x="425" y="168" />
+    <use href="#cross" x="72" y="198" /><use href="#cross" x="234" y="252" />
+    <use href="#cross" x="414" y="69" /><use href="#cross" x="108" y="30" />
+    <circle cx="299" cy="240" r="3" fill="var(--color-paper)" />
+    <circle cx="35" cy="148" r="2" fill="currentColor" />
+  </g>
+
+  <!-- Binding, cut edges, and ribbon -->
+  <path d="M54 132 185 56 422 194 292 270Z" fill="url(#hatch)" stroke="none" opacity=".4" />
+  <path d="M60 116V122L172 187Q180 202 194 199L291 256 418 182V176L189 43Z" fill="currentColor" stroke-width="2" />
+  <path d="M60 116 173 181Q182 197 194 193L291 250 418 176 189 42Z" fill="var(--color-tint)" stroke-width="1.8" />
+  <path d="M66 93V115C118 148 133 136 182 188C223 180 260 231 290 245L412 174V149" fill="var(--color-paper)" />
+  <path d="M290 218V245L412 174V149Z" fill="url(#hatch)" opacity=".55" />
+  {edges.map((offset) => (
+    <path d={`M68 ${94+offset}C111 ${121+offset} 143 ${121+offset} 182 ${172+.8*offset}C218 ${163+offset} 261 ${206+offset} 290 ${220+offset}l122-70`} stroke-width=".75" />
+  ))}
+  <path d="M66 94V115C118 148 133 136 182 188C223 180 260 231 290 245L412 174V149M290 245V215" stroke-width="1.6" />
+  <path d="M116 126Q99 132 98 148L94 173L106 170L115 183Q117 143 135 137Z" fill="currentColor" />
+  <path d="M154 148C130 133 92 126 66 99L188 29L310 108L412 155L290 225C237 194 210 166 182 178Z" fill="var(--color-paper)" />
+
+  <!-- Open spread -->
+  <use href="#page" fill="var(--color-paper)" stroke-width="1.8" />
+  <path d="M182 173 304 103M175 163 297 93M190 171 312 101" />
+  <path d="M175 163 297 93 304 103 182 173Z" fill="url(#hatch)" stroke="none" opacity=".85" />
+  <path d="M180 48C209 62 234 64 259 87" stroke-width="5" />
+  <path d="M170 54C195 66 214 68 230 80M156 62C185 76 211 78 236 101M148 67C177 81 203 83 228 106M140 72C169 86 195 88 220 111M132 77C152 87 164 88 183 96M115 87C144 101 170 103 195 126M107 92C136 106 162 108 187 131M99 97C119 107 131 108 150 116" stroke-width="1.5" />
+  <path d="M208 166C241 173 265 197 287 207L390 148C369 136 336 111 311 111Z" fill="var(--color-tint)" stroke-dasharray="2 3" />
+  <path d="M231 166 357 94M256 191 384 117M266 112 377 174M217 139 330 205" opacity=".6" stroke-dasharray="2 4" />
+
+  <!-- Exploded view of three layers -->
+  <g transform="translate(304 132)">
+    <path d="M-47-77V27M47-77V27M0-110V49" stroke-dasharray="3 4" />
+    <use href="#layer" />
+    <use href="#layer" y="-25" />
+    <use href="#layer" y="-50" />
+    <path d="M-38-50 0-71 38-50 0-29Z" fill="url(#hatch)" stroke-width=".8" />
+    <path d="M-23-50 0-63 23-50 0-37Z" fill="currentColor" />
+    <path d="M-47-50H-80L-97-60M47-25H74L93-37H120M47 0H99L119 12H145" />
+    <circle cx="-97" cy="-60" r="3" fill="var(--color-paper)" />
+    <circle cx="120" cy="-37" r="3" fill="var(--color-paper)" />
+    <circle cx="145" cy="12" r="3" fill="currentColor" />
+  </g>
+</svg>

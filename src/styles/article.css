@@ -1,0 +1,113 @@
+/* Markdown is supplied by the collections, including unclassed tables and lists. */
+@layer components {
+  .article-text {
+    margin-block-start: 2rem;
+    padding-block-start: 2rem;
+    border-block-start: 1px solid var(--color-rule);
+    color: var(--color-body);
+    font-size: 1.0625rem;
+    line-height: 1.9;
+    line-break: strict;
+  }
+
+  .article-text > * + * { margin-block-start: 1.25rem; }
+  .article-text :is(h2, h3, h4, strong) { color: var(--color-ink); font-weight: 650; }
+  .article-text :is(h2, h3, h4) { line-height: 1.55; }
+  .article-text h2 { margin-block-start: 2.75rem; font-size: 1.5rem; }
+  .article-text h3 { margin-block-start: 2rem; font-size: 1.25rem; }
+  .article-text h4 { margin-block-start: 1.5rem; font-size: 1.125rem; }
+  .article-text hr { margin-block-start: 2.5rem; }
+  .article-text hr + h2 { margin-block-start: 2rem; }
+  .article-text > :first-child { margin-block-start: 0; }
+  .article-text a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: .2em;
+  }
+
+  .article-text :is(ul, ol) { padding-inline-start: 1.5em; }
+  .article-text ul { list-style-type: disc; }
+  .article-text ol { list-style-type: decimal; }
+  .article-text li { padding-inline-start: .25em; }
+  .article-text li::marker { color: var(--color-muted); }
+  .article-text li + li,
+  .article-text li > * + :is(p, ol, ul) { margin-block-start: .625rem; }
+  .article-text .task-list-item { list-style: none; position: relative; }
+  .article-text .task-list-item input {
+    position: absolute;
+    inset-inline-start: -1.5em;
+    inset-block-start: .42em;
+    width: 1em;
+    height: 1em;
+    accent-color: var(--color-accent);
+  }
+  .task-list-item :is(label, input:enabled) { cursor: pointer; }
+  .task-list-item label { display: block; min-height: 2.75rem; }
+  .task-list-item:has(input:checked) { color: var(--color-muted); }
+
+  .article-text blockquote {
+    padding: 1rem 1.25rem;
+    border-inline-start: .2rem solid var(--color-accent);
+    background-color: var(--color-tint);
+    color: var(--color-body);
+  }
+  .article-text :not(pre) > code {
+    padding: .12em .3em;
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: .3em;
+    color: var(--color-ink);
+    font-size: .88em;
+  }
+  .article-text :is(pre, .code-block) {
+    border: 1px solid var(--color-rule);
+    border-radius: .75rem;
+    background-color: var(--color-surface);
+  }
+  .article-text pre {
+    overflow-x: auto;
+    padding: 1.25rem;
+    font-size: .875rem;
+    line-height: 1.75;
+    tab-size: 2;
+  }
+  .article-text .code-block pre {
+    border: none;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+  /* Shiki emits inline light colors and matching dark custom properties. */
+  [data-theme="dark"] .astro-code,
+  [data-theme="dark"] .astro-code span { color: var(--shiki-dark) !important; }
+  [data-theme="dark"] .astro-code { background-color: var(--shiki-dark-bg) !important; }
+
+  .article-text table {
+    display: block;
+    overflow-x: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: .625rem;
+    font-size: .9375rem;
+    line-height: 1.7;
+  }
+  .article-text :is(th, td) {
+    padding: .75rem 1rem;
+    text-align: start;
+    vertical-align: top;
+    min-width: 9rem;
+  }
+  .article-text th { background: var(--color-surface); color: var(--color-ink); }
+  .article-text td { border-block-start: 1px solid var(--color-rule); }
+
+  @media (width < 64rem) {
+    .article-text { margin-block-start: 0; padding-block-start: 1.5rem; }
+    header + div > .article-text { margin-block-start: 2rem; }
+    #contents[open] { padding-block-end: 1rem; }
+  }
+  @media (width < 40rem) {
+    .article-text { font-size: 1rem; }
+    .article-text h2 { font-size: 1.375rem; }
+    .article-text h3 { font-size: 1.125rem; }
+    .article-text pre { padding: 1rem; }
+  }
+}

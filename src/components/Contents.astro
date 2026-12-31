@@ -1,0 +1,76 @@
+---
+import type { MarkdownHeading } from "astro";
+import Icon from "./Icon.astro";
+
+interface Props { headings: MarkdownHeading[] }
+const links = Astro.props.headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+
+{links.length > 0 && (
+  <aside class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+    <details id="contents" open class="group mt-6 border-t lg:sticky lg:top-8 lg:mt-0 lg:border-none">
+      <summary class="flex min-h-12 list-none items-center gap-2 text-sm font-semibold">
+        <Icon name="list-bullets" /> 本文目录
+        <Icon name="caret-down" class="ms-auto size-4 text-muted group-open:rotate-180 lg:ms-1" />
+      </summary>
+      <nav aria-label="本文目录" class="max-h-[60dvh] overflow-y-auto pe-1 text-sm leading-6 text-muted lg:max-h-[calc(100dvh-6rem)]">
+        {links.map(({ depth, slug, text }) => (
+          <a class:list={[
+            "flex min-h-11 items-center border-s-2 border-rule py-2 hover:text-accent focus-visible:-outline-offset-2 aria-[current]:border-accent aria-[current]:text-accent",
+            depth === 3 ? "ps-7 text-caption" : "ps-4 font-medium",
+          ]} href={`#${slug}`}>{text}</a>
+        ))}
+      </nav>
+    </details>
+  </aside>
+)}
+
+<script>
+  const contents = document.querySelector<HTMLDetailsElement>("#contents");
+  if (contents) {
+    const wide = matchMedia("(min-width: 64rem)");
+    const setOpen = () => { contents.open = wide.matches; };
+    setOpen();
+    wide.addEventListener("change", setOpen);
+    const nav = contents.querySelector("nav")!;
+    nav.addEventListener("click", (event) => {
+      if (!wide.matches && (event.target as Element).closest("a")) contents.open = false;
+    });
+
+    const links = Array.from(nav.querySelectorAll("a"));
+    const headings = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+    let active: HTMLAnchorElement | undefined;
+    function currentLink() {
+      // The final headings may not have enough content below to reach the scroll offset.
+      if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+        const target = headings.findIndex((heading) =>
+          heading?.matches(":target") && heading.getBoundingClientRect().top >= 0
+        );
+        return links.at(target)!;
+      }
+      const current = headings.findLastIndex((heading) => heading && heading.getBoundingClientRect().top <= 72);
+      return links[Math.max(current, 0)];
+    }
+    function update() {
+      if (!wide.matches) return;
+      const next = currentLink();
+      if (active === next) return;
+      active?.removeAttribute("aria-current");
+      active = next;
+      next.setAttribute("aria-current", "location");
+      if (nav.matches(":focus-within, :hover")) return;
+      const rect = next.getBoundingClientRect();
+      const bounds = nav.getBoundingClientRect();
+      if (rect.top < bounds.top || rect.bottom > bounds.bottom) nav.scrollTop += rect.top - bounds.top - 48;
+    }
+    update();
+    document.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("hashchange", update);
+    window.addEventListener("resize", update);
+    contents.addEventListener("toggle", update);
+  }
+</script>
+
+<style>
+  summary::-webkit-details-marker { display: none; }
+</style>

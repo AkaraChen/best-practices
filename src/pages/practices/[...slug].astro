@@ -1,107 +1,14 @@
 ---
-import { render } from "astro:content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import {
-  formatDate,
-  getAllSkills,
-  getPublishedPractices,
-  getPublishedPrinciples,
-} from "../../lib/content";
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import { getPublishedPractices } from "../../lib/content";
 
 export async function getStaticPaths() {
-  const practices = await getPublishedPractices();
-  return practices.map((entry) => ({
+  const entries = await getPublishedPractices();
+  return entries.map((entry) => ({
     params: { slug: entry.id },
     props: { entry },
   }));
 }
-
-const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
-
-const [principles, skills] = await Promise.all([
-  getPublishedPrinciples(),
-  getAllSkills(),
-]);
-
-const relatedPrinciples = principles.filter((item) =>
-  entry.data.relatedPrinciples.includes(item.id),
-);
-const relatedSkills = skills.filter((item) =>
-  entry.data.relatedSkills.includes(item.id),
-);
 ---
 
-<BaseLayout title={entry.data.title} description={entry.data.summary}>
-  <article>
-    <header>
-      <p><a href="/practices/">返回最佳实践</a></p>
-      <h1>{entry.data.title}</h1>
-      <p>{entry.data.summary}</p>
-      {entry.data.category && <p>分类：{entry.data.category}</p>}
-      {entry.data.updatedAt && <p>更新于：{formatDate(entry.data.updatedAt)}</p>}
-      {
-        entry.data.tags.length > 0 && (
-          <ul>
-            {entry.data.tags.map((tag) => (
-              <li>{tag}</li>
-            ))}
-          </ul>
-        )
-      }
-    </header>
-
-    {
-      headings.length > 0 && (
-        <aside aria-label="目录">
-          <h2>目录</h2>
-          <ul>
-            {headings
-              .filter((h) => h.depth >= 2 && h.depth <= 3)
-              .map((h) => (
-                <li>
-                  <a href={`#${h.slug}`}>{h.text}</a>
-                </li>
-              ))}
-          </ul>
-        </aside>
-      )
-    }
-
-    <div>
-      <Content />
-    </div>
-
-    {
-      (relatedPrinciples.length > 0 || relatedSkills.length > 0) && (
-        <section aria-label="关联内容">
-          <h2>关联内容</h2>
-          {relatedPrinciples.length > 0 && (
-            <div>
-              <h3>背后的设计思想</h3>
-              <ul>
-                {relatedPrinciples.map((item) => (
-                  <li>
-                    <a href={`/principles/${item.id}/`}>{item.data.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {relatedSkills.length > 0 && (
-            <div>
-              <h3>配套 Agent Skills</h3>
-              <ul>
-                {relatedSkills.map((item) => (
-                  <li>
-                    <a href={`/skills/${item.id}/`}>{item.data.title ?? item.data.name}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-      )
-    }
-  </article>
-</BaseLayout>
+<ArticleLayout entry={Astro.props.entry} />

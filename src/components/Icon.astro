@@ -1,0 +1,13 @@
+---
+import { icons } from "@iconify-json/ph";
+
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className = "size-5" } = Astro.props;
+const icon = icons.icons[name];
+---
+
+<svg aria-hidden="true" class:list={["shrink-0", className]} viewBox="0 0 256 256" set:html={icon.body} />

@@ -1,27 +1,5 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { formatDate, getPublishedPrinciples } from "../../lib/content";
-
-const principles = await getPublishedPrinciples();
+import SectionLayout from "../../layouts/SectionLayout.astro";
 ---
 
-<BaseLayout title="设计思想" description="高层次工程价值观与权衡原则">
-  <h1>设计思想</h1>
-  <p>沉淀反复验证过的工程原则与默认取舍。</p>
-
-  <ul>
-    {
-      principles.map((entry) => (
-        <li>
-          <article>
-            <h2>
-              <a href={`/principles/${entry.id}/`}>{entry.data.title}</a>
-            </h2>
-            <p>{entry.data.summary}</p>
-            {entry.data.updatedAt && <time>{formatDate(entry.data.updatedAt)}</time>}
-          </article>
-        </li>
-      ))
-    }
-  </ul>
-</BaseLayout>
+<SectionLayout section="principles" />

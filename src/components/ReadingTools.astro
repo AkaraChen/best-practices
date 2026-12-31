@@ -1,0 +1,78 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<template id="code-toolbar">
+  <div class="flex items-center justify-between border-b ps-4 pe-2 text-caption text-muted">
+    <span class="font-mono"></span>
+    <button class="inline-flex min-h-11 items-center gap-1.5 px-2 hover:text-accent" type="button">
+      <Icon name="copy" class="size-4" /> <span>复制代码</span>
+    </button>
+  </div>
+</template>
+
+<script>
+  function enableCopy(button: HTMLButtonElement, read: () => string | Promise<string>) {
+    const label = button.querySelector("span")!;
+    const original = label.textContent;
+    let timer: number;
+    button.setAttribute("aria-live", "polite");
+    button.addEventListener("click", async () => {
+      clearTimeout(timer);
+      try {
+        const text = read();
+        if (typeof text === "string") {
+          await navigator.clipboard.writeText(text);
+        } else if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+          // Start the clipboard operation within the original click, including in Safari.
+          const blob = text.then((value) => new Blob([value], { type: "text/plain" }));
+          await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+        } else {
+          await navigator.clipboard.writeText(await text);
+        }
+        label.textContent = "已复制";
+      } catch {
+        label.textContent = button.dataset.copyFile ? "复制失败，请下载文件" : "复制失败，请手动复制";
+      }
+      timer = window.setTimeout(() => { label.textContent = original; }, 2500);
+    });
+  }
+
+  const file = document.querySelector<HTMLButtonElement>("[data-copy-file]");
+  if (file) {
+    enableCopy(file, async () => {
+      const result = await fetch(file.dataset.copyFile!);
+      if (!result.ok) throw new Error();
+      return result.text();
+    });
+  }
+
+  const toolbar = document.querySelector<HTMLTemplateElement>("#code-toolbar")!;
+  for (const pre of document.querySelectorAll<HTMLElement>(".article-text pre")) {
+    const block = document.createElement("div");
+    block.className = "code-block";
+    pre.replaceWith(block);
+    block.append(toolbar.content.cloneNode(true), pre);
+    block.querySelector("span")!.textContent = pre.dataset.language || "text";
+    enableCopy(block.querySelector("button")!, () => pre.textContent ?? "");
+  }
+
+  const tableObserver = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) target.setAttribute("tabindex", "0");
+      else target.removeAttribute("tabindex");
+    }
+  });
+  document.querySelectorAll(".article-text table").forEach((table) => tableObserver.observe(table));
+
+  // Let readers work through the list without changing the source document.
+  for (const item of document.querySelectorAll(".article-text .task-list-item")) {
+    const checkbox = item.querySelector("input");
+    if (!checkbox) continue;
+    const label = document.createElement("label");
+    label.append(...item.childNodes);
+    item.append(label);
+    checkbox.disabled = false;
+    checkbox.title = "勾选仅在本页有效，刷新后重置";
+  }
+</script>

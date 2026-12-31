@@ -1,0 +1,24 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import EntryList from "../components/EntryList.astro";
+import Icon from "../components/Icon.astro";
+import { sections, type Section } from "../lib/site";
+
+interface Props { section: Section }
+const { label, description, icon, load } = sections[Astro.props.section];
+const entries = await load();
+---
+<BaseLayout title={label} description={description}>
+  <div class="frame py-10 sm:py-16">
+    <header class="border-b pb-8">
+      <h1 class="flex items-center gap-4 text-3xl font-bold sm:text-4xl">
+        <span class="section-icon"><Icon name={icon} class="size-7" /></span>
+        {label}
+      </h1>
+      <p class="mt-5 max-w-reading text-pretty leading-7 text-muted">{description}</p>
+    </header>
+    {entries.length ? <EntryList entries={entries} /> : (
+      <p class="mt-8 text-muted">这个栏目还没有内容。<a class="text-accent" href="/">浏览其他栏目</a></p>
+    )}
+  </div>
+</BaseLayout>
