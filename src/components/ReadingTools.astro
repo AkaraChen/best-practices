@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+import "../styles/figures.css";
 ---
 
 <template id="code-toolbar">
@@ -10,6 +11,15 @@ import Icon from "./Icon.astro";
     </button>
   </div>
 </template>
+
+<dialog id="diagram-viewer" aria-label="放大图表" class="m-auto rounded-xl border bg-paper text-body backdrop:bg-black/50">
+  <form method="dialog" class="flex justify-end border-b bg-surface px-4">
+    <button class="inline-flex min-h-11 items-center gap-1 text-sm hover:text-accent" autofocus>
+      <Icon name="x" class="size-4" /> 关闭
+    </button>
+  </form>
+  <div class="diagram-canvas" tabindex="0"></div>
+</dialog>
 
 <script>
   function enableCopy(button: HTMLButtonElement, read: () => string | Promise<string>) {
@@ -50,7 +60,7 @@ import Icon from "./Icon.astro";
   }
 
   const toolbar = document.querySelector<HTMLTemplateElement>("#code-toolbar")!;
-  for (const pre of document.querySelectorAll<HTMLElement>(".article-text pre")) {
+  for (const pre of document.querySelectorAll<HTMLElement>(".article-text pre:not(.figure-source)")) {
     const block = document.createElement("div");
     block.className = "code-block";
     pre.replaceWith(block);
@@ -59,13 +69,59 @@ import Icon from "./Icon.astro";
     enableCopy(block.querySelector("button")!, () => pre.textContent ?? "");
   }
 
-  const tableObserver = new ResizeObserver((entries) => {
+  const viewer = document.querySelector<HTMLDialogElement>("#diagram-viewer")!;
+  viewer.addEventListener("click", (event) => {
+    if (event.target === viewer) viewer.close();
+  });
+  for (const figure of document.querySelectorAll<HTMLElement>(".doc-figure")) {
+    const source = figure.querySelector<HTMLElement>(".figure-source")!;
+    const canvas = figure.querySelector<HTMLElement>(".diagram-canvas, .file-tree")!;
+    const action = figure.querySelector<HTMLButtonElement>("[data-zoom], [data-fold]")!;
+    const toggle = figure.querySelector<HTMLButtonElement>("[data-source]")!;
+    figure.querySelector<HTMLElement>("figcaption div")!.hidden = false;
+    enableCopy(figure.querySelector("[data-copy-source]")!, () => source.textContent ?? "");
+
+    toggle.addEventListener("click", () => {
+      source.hidden = !source.hidden;
+      canvas.hidden = action.hidden = !source.hidden;
+      toggle.setAttribute("aria-pressed", String(!source.hidden));
+    });
+
+    if (action.hasAttribute("data-fold")) {
+      const folders = canvas.querySelectorAll("details");
+      if (!folders.length) action.remove();
+      const anyOpen = () => !!canvas.querySelector(":scope > ul > li > details[open]");
+      canvas.addEventListener("toggle", () => {
+        action.textContent = anyOpen() ? "全部折叠" : "全部展开";
+      }, true);
+      action.addEventListener("click", () => {
+        const open = !anyOpen();
+        folders.forEach((folder) => { folder.open = open; });
+      });
+      continue;
+    }
+
+    action.addEventListener("click", () => {
+      // Move the SVG so references to its title, markers and gradients stay unique.
+      const svg = canvas.querySelector("svg")!;
+      canvas.style.height = canvas.offsetHeight + "px";
+      viewer.style.setProperty("--diagram-width", svg.viewBox.baseVal.width + "px");
+      viewer.querySelector(".diagram-canvas")!.replaceChildren(svg);
+      viewer.showModal();
+      viewer.addEventListener("close", () => {
+        canvas.append(svg);
+        canvas.style.height = "";
+      }, { once: true });
+    });
+  }
+
+  const overflowObserver = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       if (target.scrollWidth > target.clientWidth) target.setAttribute("tabindex", "0");
       else target.removeAttribute("tabindex");
     }
   });
-  document.querySelectorAll(".article-text table").forEach((table) => tableObserver.observe(table));
+  document.querySelectorAll(".article-text table, .figure-source").forEach((el) => overflowObserver.observe(el));
 
   // Let readers work through the list without changing the source document.
   for (const item of document.querySelectorAll(".article-text .task-list-item")) {

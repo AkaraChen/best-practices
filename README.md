@@ -20,11 +20,33 @@
 
 Astro Content Collections 从 `docs/*.md` 读取实践主题（设计思想与取舍直接写在主题正文内），配套技能放在 `skills/<name>/SKILL.md`。在主题的 `relatedSkills` 或技能的 `relatedPractices` 中填写对方的 ID 即可自动关联。
 
+### 图表和目录树
+
+在实践正文或技能文档里用 `mermaid` 代码块画图。构建时生成 SVG，`accTitle` 用作图题，`accDescr` 给读屏软件提供说明。语法错误会触发构建警告，页面保留可复制的源码。
+
+```mermaid
+flowchart LR
+    accTitle: 配置校验
+    accDescr: 校验成功后写入配置，失败时保留原文件。
+    A{校验通过？} -->|是| B(写入配置)
+    A -->|否| C(保留原文件)
+```
+
+用 `tree` 或 `filetree` 代码块展示目录。可以粘贴 `tree` 的树枝线，也可以直接缩进。文件名后用空格和 `# ` 分隔注释，空目录名以 `/` 结尾。
+
+```tree
+settings/
+  index.ts  # 配置入口
+  fixtures/
+    current.json  # 当前格式的样本
+```
+
 ## 本地运行
 
 ```bash
 bun install
 bun run dev
+bun run test
 bun run check
 bun run build
 ```

@@ -35,19 +35,19 @@ updatedAt: 2026-12-31
 
 按开闭原则（对新增消费方开放、对核心引擎修改关闭），将迁移基础设施拆成三个独立层次，并用不同的模块子入口隔离运行时与测试态依赖：
 
-```text
+```tree
 packages/migrator/          # Monorepo 内部通用包
-├── index                   # 纯核心引擎：无文件系统、无宿主依赖
-├── json-file               # 单写者 JSON 文件适配器：原子写入、权限与冲突检查
-└── testing                 # 历史样本读取器：仅测试态引入，支持读取 Git Tag 快照
+├── index                   # 核心引擎，无文件系统或宿主依赖
+├── json-file               # 检查权限和冲突，原子写入 JSON 文件
+└── testing                 # 仅在测试时读取 Git 标签中的历史样本
 
-<consumer-module>/          # 各业务模块 / 插件（完全自治）
+<consumer-module>/          # 各模块或插件独立维护的配置
 ├── settings/
 │   ├── 001-unversioned.ts  # 按格式版本递增的纯函数迁移步骤
 │   └── index.ts            # 终态 Schema、迁移注册表与对外读写入口
 └── test/
     ├── fixtures/
-    │   ├── current.json    # 当前格式的合成脱敏样本（随 Git Tag 自动冻结）
+    │   ├── current.json    # 当前格式的脱敏样本，随 Git 标签冻结
     │   └── legacy-*.json   # 引入规范前的早期历史样本
     └── settings-migrations.test.ts
 ```

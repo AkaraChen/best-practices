@@ -1,0 +1,121 @@
+@layer components {
+  .doc-figure {
+    container-type: inline-size;
+    border: 1px solid var(--color-rule);
+    border-radius: .75rem;
+    color: var(--color-body);
+    font-size: .875rem;
+    line-height: 1.65;
+  }
+  .doc-figure figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    min-height: 2.875rem;
+    padding-inline: 1rem .5rem;
+    border-radius: .75rem .75rem 0 0;
+    border-bottom: 1px solid var(--color-rule);
+    background-color: var(--color-surface);
+  }
+  .doc-figure figcaption :is(span, div, button):not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+  }
+  .doc-figure figcaption > span {
+    font-weight: 600;
+    color: var(--color-ink);
+    padding-block: .5rem;
+  }
+  .doc-figure figcaption > div { margin-inline-start: auto; gap: 0; }
+  .doc-figure figcaption button {
+    min-height: 2.75rem;
+    padding-inline: .5rem;
+    font-size: var(--text-caption);
+    color: var(--color-muted);
+  }
+  .doc-figure figcaption button:is(:hover, [aria-pressed="true"]) { color: var(--color-accent); }
+  .doc-figure :is(figcaption, .tree-label) svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+  .doc-figure figcaption > span svg { color: var(--color-accent); }
+  .doc-figure figcaption button svg { width: 1rem; height: 1rem; }
+  .article-text .doc-figure .figure-source { border: 0; border-radius: 0 0 .75rem .75rem; }
+
+  .diagram-canvas {
+    padding: 1.5rem 1rem;
+    border-radius: 0 0 .75rem .75rem;
+    background: radial-gradient(var(--color-rule) .8px, transparent 1px) center / 16px 16px;
+    overflow: auto;
+    --mermaid-fontFamily: var(--font-sans);
+    --mermaid-background: var(--color-paper);
+    --mermaid-mainBkg: var(--color-tint);
+    --mermaid-nodeBorder: var(--color-accent);
+    --mermaid-nodeTextColor: var(--color-ink);
+    --mermaid-primaryTextColor: var(--color-ink);
+    --mermaid-textColor: var(--color-body);
+    --mermaid-lineColor: var(--color-muted);
+    --mermaid-flowchartEdgeLabelColor: var(--color-body);
+    --mermaid-strokeWidth: 1.5px;
+    --mermaid-dropShadow: none;
+  }
+  .diagram-canvas > svg { display: block; margin-inline: auto; height: auto; }
+  #diagram-viewer { max-width: 96vw; max-height: 96dvh; }
+  #diagram-viewer .diagram-canvas { max-height: calc(96dvh - 3rem); }
+  #diagram-viewer svg.mermaid { width: calc(1.6 * var(--diagram-width)); max-width: none !important; }
+
+  .file-tree { padding: .875rem 1.25rem; }
+  .file-tree :is(ul, li) { list-style: none; padding: 0; }
+  .article-text .file-tree li + li { margin: 0; }
+  .file-tree > ul > li + li:has(> details) { margin-top: .5rem; }
+  .file-tree details > ul {
+    border-inline-start: 1px solid var(--color-rule);
+    margin-inline-start: .45rem;
+    padding-inline-start: 1rem;
+  }
+  .file-tree :is(summary, .tree-leaf) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .125rem 1rem;
+    align-items: start;
+    padding: .45rem 0;
+  }
+  .file-tree :is(summary, .tree-leaf):has(.tree-note) {
+    grid-template-columns: minmax(0, 1fr) 52cqi;
+  }
+  .file-tree summary { list-style: none; font-weight: 600; color: var(--color-ink); }
+  .file-tree summary::-webkit-details-marker { display: none; }
+  .file-tree summary:hover .tree-label { color: var(--color-accent); }
+  .tree-label {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    font-family: var(--font-mono);
+    line-height: 1.5rem;
+  }
+  .tree-label svg { margin-block-start: .18rem; color: var(--color-muted); }
+  summary .tree-label svg { color: var(--color-drawing); }
+  summary .tree-label::after {
+    content: "";
+    width: .43rem;
+    height: .43rem;
+    margin: .55rem 0 0 .125rem;
+    flex: none;
+    border: solid var(--color-muted);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+  }
+  details[open] > summary .tree-label::after { transform: translateY(-2px) rotate(45deg); }
+  .tree-note { color: var(--color-muted); font-weight: 400; line-height: 1.5rem; }
+
+  @container (width < 38rem) {
+    .file-tree { padding: .625rem .875rem; }
+    .file-tree details > ul { padding-inline-start: .625rem; }
+    .file-tree :is(summary, .tree-leaf):has(.tree-note) { grid-template-columns: minmax(0, 1fr); }
+    .tree-note { font-size: var(--text-caption); line-height: 1.375rem; padding-inline-start: 1.625rem; }
+    .diagram-canvas { padding: 1rem .5rem; }
+  }
+  @container (width < 26rem) {
+    .doc-figure figcaption { padding-inline: .75rem .25rem; }
+    .doc-figure figcaption button svg { display: none; }
+  }
+}
