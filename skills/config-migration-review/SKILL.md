@@ -6,8 +6,6 @@ tags:
   - code-review
   - 配置迁移
   - Fail-Closed
-relatedPrinciples:
-  - preserve-original-on-migration-failure
 relatedPractices:
   - versioned-config-migrator
 ---

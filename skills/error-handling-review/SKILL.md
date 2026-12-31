@@ -7,8 +7,6 @@ tags:
   - 错误处理
   - 渐进式披露
   - i18n
-relatedPrinciples:
-  - progressive-error-disclosure
 relatedPractices:
   - structured-errors-progressive-disclosure
 ---

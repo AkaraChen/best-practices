@@ -8,8 +8,6 @@ tags:
   - 渐进式披露
   - i18n
   - 全栈架构
-relatedPrinciples:
-  - progressive-error-disclosure
 relatedSkills:
   - error-handling-review
 updatedAt: 2026-12-31

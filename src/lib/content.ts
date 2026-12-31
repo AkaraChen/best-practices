@@ -1,23 +1,11 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 
-export type PrincipleEntry = CollectionEntry<"principles">;
 export type PracticeEntry = CollectionEntry<"practices">;
 export type SkillEntry = CollectionEntry<"skills">;
 
 export interface PracticeBundle {
   practice: PracticeEntry;
-  principles: PrincipleEntry[];
   skills: SkillEntry[];
-}
-
-export async function getPublishedPrinciples(): Promise<PrincipleEntry[]> {
-  const entries = await getCollection("principles", ({ data }) => !data.draft);
-  return entries.sort((a, b) => {
-    const orderA = a.data.order ?? Number.MAX_SAFE_INTEGER;
-    const orderB = b.data.order ?? Number.MAX_SAFE_INTEGER;
-    if (orderA !== orderB) return orderA - orderB;
-    return a.data.title.localeCompare(b.data.title, "zh-CN");
-  });
 }
 
 export async function getPublishedPractices(): Promise<PracticeEntry[]> {
@@ -43,23 +31,17 @@ export function formatDate(date?: Date): string | undefined {
 }
 
 /**
- * 以 Best Practice 为顶层主单元，聚合其下从属的设计思想（principles）与配套 Skills。
- * 同时兼容双向声明：既读取 practice.data.related*，也兼容子条目反向声明的 relatedPractices。
+ * 以 Best Practice 为顶层主单元，聚合其下从属的配套 Skills。
+ * 同时兼容双向声明：既读取 practice.data.relatedSkills，也兼容 skill 反向声明的 relatedPractices。
  */
 export async function getPracticeBundles(): Promise<PracticeBundle[]> {
-  const [practices, principles, skills] = await Promise.all([
+  const [practices, skills] = await Promise.all([
     getPublishedPractices(),
-    getPublishedPrinciples(),
     getAllSkills(),
   ]);
 
   return practices.map((practice) => ({
     practice,
-    principles: principles.filter(
-      (item) =>
-        practice.data.relatedPrinciples.includes(item.id) ||
-        item.data.relatedPractices.includes(practice.id),
-    ),
     skills: skills.filter(
       (item) =>
         practice.data.relatedSkills.includes(item.id) ||

@@ -7,8 +7,6 @@ tags:
   - schemaVersion
   - Fail-Closed
   - 测试策略
-relatedPrinciples:
-  - preserve-original-on-migration-failure
 relatedSkills:
   - config-migration-review
 updatedAt: 2026-12-31

@@ -20,9 +20,6 @@ const { title, summary } = describe(entry);
 const { Content, headings } = await render(entry);
 const date = entry.collection !== "skills" && formatDate(entry.data.updatedAt);
 const parents = resource ? parentPractices(resource, await getPracticeBundles()) : [];
-const related = !resource ? [] : resource.collection === "principles"
-  ? (await resources.skills.load()).filter((item) => resource.data.relatedSkills.includes(item.id))
-  : (await resources.principles.load()).filter((item) => resource.data.relatedPrinciples.includes(item.id));
 const parts = bundle ? topicSections(bundle) : [];
 const hasResources = parts.length > 1;
 const outline = hasResources
@@ -72,18 +69,12 @@ const outline = hasResources
         <div class="article-text"><Content /></div>
       )}
       <ReadingTools />
-      {resource && (parents.length > 0 || related.length > 0) && (
+      {resource && parents.length > 0 && (
         <nav class="mt-12 flex flex-col items-start border-t pt-5" aria-label="继续阅读">
           {parents.map((practice) => (
             <a class="inline-flex min-h-11 items-center gap-2 font-medium hover:text-accent" href={describe(practice).href + "#topic-guide"}>
               <Icon name="book-open-text" class="size-5 text-accent" />
               实践方案 · {practice.data.title}
-            </a>
-          ))}
-          {related.map((item) => (
-            <a class="inline-flex min-h-11 items-center gap-2 font-medium hover:text-accent" href={describe(item).href}>
-              <Icon name={resources[item.collection].icon} class="size-5 text-accent" />
-              {resources[item.collection].label} · {describe(item).title}
             </a>
           ))}
         </nav>
