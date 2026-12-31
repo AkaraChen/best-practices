@@ -2,79 +2,76 @@
 import { render } from "astro:content";
 import BaseLayout from "./BaseLayout.astro";
 import Contents from "../components/Contents.astro";
-import EntryList from "../components/EntryList.astro";
+import SkillList from "../components/SkillList.astro";
 import Icon from "../components/Icon.astro";
 import ParentLinks from "../components/ParentLinks.astro";
 import ReadingTools from "../components/ReadingTools.astro";
 import SkillActions from "../components/SkillActions.astro";
-import TopicLinks from "../components/TopicLinks.astro";
-import { formatDate, getPracticeBundles, type PracticeBundle } from "../lib/content";
-import { describe, parentPractices, resources, topicSections, type Resource } from "../lib/site";
+import { formatDate, getPracticeBundles, type PracticeBundle, type SkillEntry } from "../lib/content";
+import { describe, parentPractices, skillIndex } from "../lib/site";
 import "../styles/article.css";
 
-type Props = { bundle: PracticeBundle; entry?: never } | { entry: Resource; bundle?: never };
+type Props = { bundle: PracticeBundle; entry?: never } | { entry: SkillEntry; bundle?: never };
 
-const { bundle, entry: resource } = Astro.props;
-const entry = bundle ? bundle.practice : resource;
+const { bundle, entry: skill } = Astro.props;
+const entry = bundle ? bundle.practice : skill;
 const { title, summary } = describe(entry);
 const { Content, headings } = await render(entry);
-const date = entry.collection !== "skills" && formatDate(entry.data.updatedAt);
-const parents = resource ? parentPractices(resource, await getPracticeBundles()) : [];
-const parts = bundle ? topicSections(bundle) : [];
-const hasResources = parts.length > 1;
-const outline = hasResources
-  ? parts.flatMap(({ id, label, entries }) => [
-      { depth: 2, slug: id, text: label },
-      ...(entries ? [] : headings),
-    ])
+const date = formatDate(bundle?.practice.data.updatedAt);
+const parents = skill ? parentPractices(skill, await getPracticeBundles()) : [];
+const skills = bundle?.skills ?? [];
+const outline = skills.length
+  ? [...headings, { depth: 2, slug: "topic-skills", text: "配套技能" }]
   : headings;
 ---
 
 <BaseLayout title={title} description={summary}>
   <article class="frame grid max-w-reading gap-x-12 pt-6 pb-16 sm:pt-10 lg:max-w-page lg:grid-cols-[minmax(0,45rem)_minmax(15rem,1fr)] xl:gap-x-16">
     <header class="min-w-0">
-      {resource && parents.length > 0 ? (
+      {parents.length > 0 ? (
         <ParentLinks parents={parents} />
       ) : (
         <a class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted hover:text-accent"
-          href={resource ? `/${resource.collection}/` : "/"}>
+          href={skill ? skillIndex.href : "/"}>
           <Icon name="arrow-left" class="size-4" />
-          {resource ? resources[resource.collection].label + "索引" : "全部主题"}
+          {skill ? skillIndex.label : "全部主题"}
         </a>
       )}
       <h1 class="mt-4 text-3xl leading-snug font-bold tracking-tight sm:text-4xl">{title}</h1>
       <p class="mt-4 text-pretty leading-7 text-muted sm:text-lg sm:leading-8">{summary}</p>
       <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-caption text-muted">
-        {resource && <a class="hover:text-accent" href={`/${resource.collection}/`}>{resources[resource.collection].label}</a>}
         {bundle?.practice.data.category && <span>{bundle.practice.data.category}</span>}
         {date && <time datetime={date}>更新于 {date}</time>}
         {entry.data.tags.map((tag) => <span>#{tag}</span>)}
       </div>
-      {bundle && hasResources && <div class="mt-3"><TopicLinks bundle={bundle} /></div>}
-      {entry.collection === "skills" && <SkillActions skill={entry} />}
+      {skills.length > 0 && (
+        <a href="#topic-skills" class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent hover:underline">
+          <Icon name={skillIndex.icon} />
+          {skills.length === 1 ? `配套技能 · ${describe(skills[0]).title}` : `查看配套技能（${skills.length}）`}
+          <Icon name="arrow-down" class="size-4" />
+        </a>
+      )}
+      {skill && <SkillActions skill={skill} />}
     </header>
 
     <Contents headings={outline} />
     <div class="min-w-0 lg:col-start-1">
-      {bundle ? parts.map(({ id, label, icon, entries }) => (
-        <section id={id} aria-label={label} class:list={{ "topic-section": hasResources }}>
-          {hasResources && (
-            <h2 class="flex items-center gap-2.5 text-xl font-bold sm:text-2xl">
-              <Icon name={icon} class="size-6 text-accent" /> {label}
-            </h2>
-          )}
-          {entries ? <EntryList entries={entries} /> : <div class="article-text"><Content /></div>}
+      <div id={bundle ? "topic-guide" : undefined} class="article-text"><Content /></div>
+      {skills.length > 0 && (
+        <section id="topic-skills" aria-label="配套技能" class="mt-12 border-t pt-7">
+          <h2 class="flex items-center gap-2.5 text-xl font-bold sm:text-2xl">
+            <Icon name={skillIndex.icon} class="size-6 text-accent" /> 配套技能
+          </h2>
+          <SkillList skills={skills} />
         </section>
-      )) : (
-        <div class="article-text"><Content /></div>
       )}
       <ReadingTools />
-      {resource && parents.length > 0 && (
+      {parents.length > 0 && (
         <nav class="mt-12 flex flex-col items-start border-t pt-5" aria-label="继续阅读">
           {parents.map((practice) => (
             <a class="inline-flex min-h-11 items-center gap-2 font-medium hover:text-accent" href={describe(practice).href + "#topic-guide"}>
               <Icon name="book-open-text" class="size-5 text-accent" />
-              实践方案 · {practice.data.title}
+              阅读实践 · {practice.data.title}
             </a>
           ))}
         </nav>

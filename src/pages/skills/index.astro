@@ -1,5 +1,30 @@
 ---
-import SectionLayout from "../../layouts/SectionLayout.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SkillList from "../../components/SkillList.astro";
+import Icon from "../../components/Icon.astro";
+import ReadingTools from "../../components/ReadingTools.astro";
+import { skillIndex } from "../../lib/site";
+import { getAllSkills, getPracticeBundles } from "../../lib/content";
+
+const description = "按实践主题查找配套技能。复制命令安装，或下载 SKILL.md 手动安装。";
+const [skills, bundles] = await Promise.all([getAllSkills(), getPracticeBundles()]);
 ---
 
-<SectionLayout section="skills" />
+<BaseLayout title={skillIndex.label} description={description}>
+  <div class="frame max-w-reading pt-6 pb-12 sm:pt-10">
+    <header class="border-b pb-6">
+      <a href="/" class="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-accent">
+        <Icon name="arrow-left" class="size-4" /> 全部主题
+      </a>
+      <h1 class="mt-4 flex items-center gap-4 text-3xl font-bold sm:text-4xl">
+        <span class="section-icon"><Icon name={skillIndex.icon} class="size-7" /></span>
+        {skillIndex.label}
+      </h1>
+      <p class="mt-5 text-pretty leading-7 text-muted">{description}</p>
+    </header>
+    {skills.length ? <SkillList skills={skills} bundles={bundles} /> : (
+      <p class="mt-8 text-muted">暂无配套技能。<a class="text-accent" href="/">浏览实践主题</a></p>
+    )}
+    <ReadingTools />
+  </div>
+</BaseLayout>

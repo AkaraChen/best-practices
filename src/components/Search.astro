@@ -1,13 +1,10 @@
 ---
 import Icon from "./Icon.astro";
-import { getPracticeBundles } from "../lib/content";
-import { describe, parentPractices, resources, resourceIds, type Entry } from "../lib/site";
+import { getAllSkills, getPracticeBundles } from "../lib/content";
+import { describe, parentPractices, skillIndex } from "../lib/site";
 
-const bundles = await getPracticeBundles();
-const items: Entry[] = [
-  ...bundles.map(({ practice }) => practice),
-  ...(await Promise.all(resourceIds.map((id) => resources[id].load()))).flat(),
-];
+const [bundles, skills] = await Promise.all([getPracticeBundles(), getAllSkills()]);
+const items = [...bundles.map(({ practice }) => practice), ...skills];
 ---
 
 <button type="button" class="icon-button needs-js lg:me-3 lg:w-auto" aria-label="搜索文档" aria-haspopup="dialog" aria-keyshortcuts="/" id="open-search">
@@ -28,7 +25,7 @@ const items: Entry[] = [
       const { href, title, summary } = describe(entry);
       const { label, icon } = entry.collection === "practices"
         ? { label: "最佳实践", icon: "book-open-text" }
-        : resources[entry.collection];
+        : skillIndex;
       const parents = entry.collection === "practices" ? "" :
         parentPractices(entry, bundles).map((practice) => practice.data.title).join("、");
       const terms = [label, title, entry.id, ...entry.data.tags, summary, parents].join(" ");

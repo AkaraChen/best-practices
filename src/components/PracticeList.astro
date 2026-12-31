@@ -1,7 +1,6 @@
 ---
 import { getPracticeBundles } from "../lib/content";
-import { describe } from "../lib/site";
-import TopicLinks from "./TopicLinks.astro";
+import { describe, skillIndex } from "../lib/site";
 import Icon from "./Icon.astro";
 const bundles = await getPracticeBundles();
 ---
@@ -20,8 +19,15 @@ const bundles = await getPracticeBundles();
           </a>
         </h2>
         <p class="col-span-full mt-2 max-w-reading text-pretty leading-7 text-muted sm:col-span-1 sm:col-start-2 sm:me-12">{summary}</p>
-        <div class="relative col-span-full mt-2 w-fit sm:col-span-1 sm:col-start-2">
-          <TopicLinks bundle={bundle} base={href} />
+        <div class="relative col-span-full mt-2 flex w-fit flex-wrap gap-x-6 text-sm text-muted sm:col-span-1 sm:col-start-2">
+          <a class="inline-flex min-h-11 items-center gap-1.5 hover:text-accent" href={href + "#topic-guide"}>
+            <Icon name="book-open-text" class="size-4.5 text-accent" /> 阅读正文
+          </a>
+          {bundle.skills.length > 0 && (
+            <a class="inline-flex min-h-11 items-center gap-1.5 hover:text-accent" href={href + "#topic-skills"}>
+              <Icon name={skillIndex.icon} class="size-4.5 text-accent" /> 配套技能
+            </a>
+          )}
         </div>
       </li>
     );

@@ -1,25 +1,25 @@
 ---
-import { describe, parentPractices, type Resource } from "../lib/site";
-import type { PracticeBundle } from "../lib/content";
+import { describe, parentPractices } from "../lib/site";
+import type { PracticeBundle, SkillEntry } from "../lib/content";
 import Icon from "./Icon.astro";
 import ParentLinks from "./ParentLinks.astro";
 import SkillActions from "./SkillActions.astro";
 
 interface Props {
-  entries: Resource[];
+  skills: SkillEntry[];
   // A standalone index also needs links back to the owning practices.
   bundles?: PracticeBundle[];
 }
-const { entries, bundles } = Astro.props;
+const { skills, bundles } = Astro.props;
 const Heading = bundles ? "h2" : "h3";
 ---
 
 <ul class="divide-y">
-  {entries.map((entry) => {
-    const { href, title, summary } = describe(entry);
+  {skills.map((skill) => {
+    const { href, title, summary } = describe(skill);
     return (
       <li class="py-5 sm:py-6">
-        {bundles && <ParentLinks parents={parentPractices(entry, bundles)} />}
+        {bundles && <ParentLinks parents={parentPractices(skill, bundles)} />}
         <Heading class="text-lg leading-normal font-semibold tracking-tight sm:text-xl">
           <a class="group flex min-h-11 items-center justify-between gap-4 hover:text-accent focus-visible:text-accent" href={href}>
             {title}
@@ -27,7 +27,7 @@ const Heading = bundles ? "h2" : "h3";
           </a>
         </Heading>
         <p class="mt-1 max-w-reading text-pretty leading-7 text-muted">{summary}</p>
-        {entry.collection === "skills" && <SkillActions skill={entry} />}
+        <SkillActions skill={skill} />
       </li>
     );
   })}

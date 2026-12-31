@@ -1,23 +1,13 @@
-import {
-  getAllSkills,
-  type PracticeBundle,
-  type PracticeEntry,
-  type SkillEntry,
-} from "./content";
+import type { PracticeBundle, PracticeEntry, SkillEntry } from "./content";
 
-export type Resource = SkillEntry;
-export type Entry = PracticeEntry | Resource;
+export type Entry = PracticeEntry | SkillEntry;
 
-export const resources = {
-  skills: {
-    label: "智能体技能",
-    description: "查看各个实践主题的配套技能，复制安装命令或下载原始 SKILL.md 文件。",
-    icon: "terminal-window",
-    load: getAllSkills,
-  },
+export const skillIndex = {
+  href: "/skills/",
+  label: "智能体技能",
+  icon: "terminal-window",
 };
 
-export const resourceIds = Object.keys(resources) as Resource["collection"][];
 export const repoName = "AkaraChen/best-practices";
 export const repository = `https://github.com/${repoName}`;
 
@@ -29,15 +19,8 @@ export function describe(entry: Entry) {
   };
 }
 
-export function parentPractices(entry: Resource, bundles: PracticeBundle[]) {
+export function parentPractices(skill: SkillEntry, bundles: PracticeBundle[]) {
   return bundles
-    .filter((bundle) => bundle[entry.collection].some((item) => item.id === entry.id))
+    .filter((bundle) => bundle.skills.some((item) => item.id === skill.id))
     .map(({ practice }) => practice);
-}
-
-export function topicSections({ skills }: PracticeBundle) {
-  return [
-    { id: "topic-guide", label: "实践方案", icon: "book-open-text", entries: null },
-    { id: "topic-skills", label: "配套技能", icon: resources.skills.icon, entries: skills },
-  ].filter(({ entries }) => entries === null || entries.length > 0);
 }
